@@ -73,7 +73,9 @@ public final class AlarmScheduler {
         if (am != null) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.getTimeInMillis(), pi);
     }
 
-    public static void cancelRecord(Context c, String table, int row) { cancel(c, table, row, false); cancel(c, table, row, true); }\n\n    private static void cancel(Context c, String table, int row, boolean before) {
+    public static void cancelRecord(Context c, String table, int row) { cancel(c, table, row, false); cancel(c, table, row, true); }
+
+    private static void cancel(Context c, String table, int row, boolean before) {
         Intent i = new Intent(c, ReminderReceiver.class);
         i.setAction("com.payam.liftcare.REMINDER." + table + "." + row + "." + (before ? "before" : "due"));
         PendingIntent pi = PendingIntent.getBroadcast(c, requestCode(table, row, before), i,
