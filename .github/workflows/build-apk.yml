@@ -37,11 +37,15 @@ jobs:
         run: |
           set -euo pipefail
           echo 'بررسی فایل‌های کامپایل‌شده:'
-          find app/build -type f -name 'MainActivity.class' -o -name 'AlarmScheduler.class' | sort
-          test -f app/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/com/liftcare/app/MainActivity.class
+          find app/build/intermediates -type f -name '*.class' | head -40
+          CLASS_FILE="$(find app/build/intermediates -type f -name 'MainActivity.class' -print -quit)"
+          if [ -z "$CLASS_FILE" ]; then echo "MainActivity.class کامپایل نشده است"; exit 1; fi
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          unzip -p "$APK" classes.dex | strings | grep -q 'Lcom/liftcare/app/MainActivity;'
+          unzip -l "$APK" | grep -E 'classes[0-9]*\\.dex'
+          unzip -p "$APK" 'classes*.dex' | strings | grep -q 'MainActivity'
+          unzip -p "$APK" 'classes*.dex' | strings | grep -q 'AlarmScheduler'
+
           echo 'کلاس MainActivity در APK تأیید شد.'
       - name: بارگذاری APK
         uses: actions/upload-artifact@v4
