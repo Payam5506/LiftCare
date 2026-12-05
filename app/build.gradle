@@ -12,4 +12,4 @@ android {
     }
 }
 
-// Trigger a fresh APK build with the corrected DEX validation workflow.
+// Trigger a fresh APK build after fixing multidex validation.
