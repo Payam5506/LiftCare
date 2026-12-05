@@ -23,11 +23,12 @@ jobs:
 
       - name: آماده‌سازی ابزارهای اندروید
         uses: android-actions/setup-android@v3
-        with:
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
+
+      - name: نصب بسته‌های لازم اندروید
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: استخراج فایل پروژه
         shell: bash
@@ -45,11 +46,15 @@ jobs:
       - name: ساخت APK
         shell: bash
         run: |
-          project_dir="$(dirname "$(find source -type f \( -name gradlew -o -name build.gradle -o -name build.gradle.kts \) | head -n 1)")"
-          if [ -z "$project_dir" ] || [ "$project_dir" = "." ]; then
+          gradle_file="$(find source -type f \( -name build.gradle -o -name build.gradle.kts \) | head -n 1)"
+          if [ -z "$gradle_file" ]; then
             echo "فایل‌های ساخت Gradle در پروژه پیدا نشدند."
             exit 1
           fi
+          project_dir="$(dirname "$gradle_file")"
+          while [ "$project_dir" != "source" ] && [ ! -f "$project_dir/settings.gradle" ] && [ ! -f "$project_dir/settings.gradle.kts" ]; do
+            project_dir="$(dirname "$project_dir")"
+          done
           if [ -f "$project_dir/gradlew" ]; then
             chmod +x "$project_dir/gradlew"
             cd "$project_dir"
@@ -63,7 +68,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: LiftCare-debug-APK
-          path: |
-            source/**/build/outputs/apk/debug/*.apk
+          path: source/**/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
