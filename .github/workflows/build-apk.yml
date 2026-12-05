@@ -1,0 +1,64 @@
+name: Build LiftCare APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: دریافت کد مخزن
+        uses: actions/checkout@v4
+
+      - name: نصب جاوا
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: آماده‌سازی اندروید
+        uses: android-actions/setup-android@v3
+
+      - name: استخراج فایل پروژه
+        shell: bash
+        run: |
+          mkdir -p source
+          archive="$(find . -maxdepth 1 -type f -name '*.zip' | head -n 1)"
+          if [ -z "$archive" ]; then
+            echo "فایل ZIP پروژه در ریشه مخزن پیدا نشد."
+            exit 1
+          fi
+          unzip -q "$archive" -d source
+          echo "محتوای فایل فشرده:"
+          find source -maxdepth 4 -type f | head -n 100
+
+      - name: ساخت APK
+        shell: bash
+        run: |
+          project_dir="$(dirname "$(find source -type f \( -name gradlew -o -name build.gradle -o -name build.gradle.kts \) | head -n 1)")"
+          if [ -z "$project_dir" ] || [ "$project_dir" = "." ]; then
+            echo "فایل‌های ساخت Gradle در پروژه پیدا نشدند."
+            exit 1
+          fi
+          if [ -f "$project_dir/gradlew" ]; then
+            chmod +x "$project_dir/gradlew"
+            cd "$project_dir"
+            ./gradlew assembleDebug
+          else
+            cd "$project_dir"
+            gradle assembleDebug
+          fi
+
+      - name: بارگذاری فایل نصب APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiftCare-debug-APK
+          path: |
+            source/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
