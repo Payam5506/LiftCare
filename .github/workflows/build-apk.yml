@@ -48,10 +48,15 @@ jobs:
           test -n "$CLASS_FILE" || { echo "MainActivity کامپایل نشده است"; exit 1; }
           test -s "$APK"
           unzip -t "$APK"
-          unzip -Z1 "$APK" | grep -Eq '^classes([0-9]+)?[.]dex$'
-          unzip -p "$APK" classes.dex | strings | grep -q 'MainActivity'
-          unzip -p "$APK" classes.dex | strings | grep -q 'AlarmScheduler'
-          echo "کد اصلی و اعلان‌ها داخل APK تأیید شد."
+          mapfile -t DEX_FILES < <(unzip -Z1 "$APK" | grep -E '^classes([0-9]+)?[.]dex$')
+          test "${#DEX_FILES[@]}" -gt 0 || { echo "فایل DEX پیدا نشد"; exit 1; }
+          : > /tmp/liftcare-all-dex.bin
+          for DEX in "${DEX_FILES[@]}"; do
+            unzip -p "$APK" "$DEX" >> /tmp/liftcare-all-dex.bin
+          done
+          strings /tmp/liftcare-all-dex.bin | grep -q 'MainActivity' || { echo "MainActivity داخل DEX پیدا نشد"; exit 1; }
+          strings /tmp/liftcare-all-dex.bin | grep -q 'AlarmScheduler' || { echo "کلاس زمان‌بندی اعلان پیدا نشد"; exit 1; }
+          echo "کد اصلی و کلاس زمان‌بندی اعلان‌ها در تمام DEXها تأیید شد."
 
       - name: بارگذاری APK
         uses: actions/upload-artifact@v4
