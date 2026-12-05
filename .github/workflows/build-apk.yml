@@ -47,6 +47,21 @@ jobs:
             exit 1
           fi
           unzip -q "$archive" -d source
+          java_file="$(find source -type f -name MainActivity.java | head -n 1)"
+          if [ -z "$java_file" ]; then
+            echo "فایل MainActivity.java پیدا نشد."
+            exit 1
+          fi
+          python3 - "$java_file" <<'PY'
+          import pathlib, sys
+          path = pathlib.Path(sys.argv[1])
+          code = path.read_text(encoding="utf-8")
+          count = code.count("v->r()")
+          if count != 2:
+              raise SystemExit(f"تعداد خطاهای مورد انتظار تغییر کرده است: {count}")
+          path.write_text(code.replace("v->r()", "v->r.run()"), encoding="utf-8")
+          print("اصلاح دو فراخوانی Runnable انجام شد.")
+          PY
           echo "محتوای فایل فشرده:"
           find source -maxdepth 4 -type f | head -n 100
 
