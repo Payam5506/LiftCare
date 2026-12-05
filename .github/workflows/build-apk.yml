@@ -3,8 +3,10 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,11 +16,13 @@ jobs:
     steps:
       - name: دریافت کد مخزن
         uses: actions/checkout@v4
+
       - name: نصب جاوا
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - name: نصب بسته‌های اندروید
         shell: bash
         run: |
@@ -26,41 +30,33 @@ jobs:
           if [ -z "$SDKMANAGER" ]; then echo "sdkmanager پیدا نشد"; exit 1; fi
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
       - name: آماده‌سازی Gradle
         uses: gradle/gradle-build-action@v3
         with:
           gradle-version: 8.9
+
       - name: ساخت نسخه جدید LiftCare
         run: gradle --no-daemon --rerun-tasks clean assembleDebug
-      - name: بررسی وجود کد اصلی داخل APK
+
+      - name: بررسی کد اصلی داخل APK
         shell: bash
         run: |
           set -euo pipefail
-          echo 'بررسی فایل‌های کامپایل‌شده:'
-          find app/build/intermediates -type f -name '*.class' | head -40
+          APK="app/build/outputs/apk/debug/app-debug.apk"
           CLASS_FILE="$(find app/build/intermediates -type f -name 'MainActivity.class' -print -quit)"
-          if [ -z "$CLASS_FILE" ]; then echo "MainActivity.class کامپایل نشده است"; exit 1; fi
-          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -n "$CLASS_FILE" || { echo "MainActivity کامپایل نشده است"; exit 1; }
           test -s "$APK"
-          unzip -Z1 "$APK" | grep -Eq '^classes([0-9]+)?[.]dex
-
-          echo 'کلاس MainActivity در APK تأیید شد.'
-      - name: بارگذاری APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: LiftCare-2.0-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 30
-
+          unzip -t "$APK"
+          unzip -Z1 "$APK" | grep -Eq '^classes([0-9]+)?[.]dex$'
           unzip -p "$APK" classes.dex | strings | grep -q 'MainActivity'
           unzip -p "$APK" classes.dex | strings | grep -q 'AlarmScheduler'
+          echo "کد اصلی و اعلان‌ها داخل APK تأیید شد."
 
-          echo 'کلاس MainActivity در APK تأیید شد.'
       - name: بارگذاری APK
         uses: actions/upload-artifact@v4
         with:
-          name: LiftCare-2.0-APK
+          name: LiftCare-3.2-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
