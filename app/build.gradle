@@ -11,3 +11,5 @@ android {
         versionName '3.2'
     }
 }
+
+// Rebuild trigger after APK validation workflow correction.
