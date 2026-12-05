@@ -12,4 +12,4 @@ android {
     }
 }
 
-// Rebuild trigger after APK validation workflow correction.
+// Rebuild trigger after APK dex validation correction.
