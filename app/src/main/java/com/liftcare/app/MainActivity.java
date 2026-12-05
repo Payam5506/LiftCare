@@ -35,7 +35,68 @@ public class MainActivity extends Activity {
  void gap(){View v=new View(this);body.addView(v,new LinearLayout.LayoutParams(1,dp(8)));}
  void tile(LinearLayout row,String name,int n){LinearLayout c=new LinearLayout(this);c.setOrientation(1);c.setPadding(dp(14),dp(12),dp(14),dp(12));c.setBackground(shape(Color.WHITE,18));c.setElevation(dp(2));c.addView(t(name,12,true,muted));c.addView(t(String.valueOf(n),28,true,navy));View line=new View(this);line.setBackground(grad(teal,blue,5));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(46),dp(4));lp.topMargin=dp(5);c.addView(line,lp);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(4),dp(5),dp(4),dp(5));row.addView(c,p);}
  void menu(String s,Runnable r){LinearLayout c=new LinearLayout(this);c.setGravity(Gravity.CENTER_VERTICAL);c.setPadding(dp(14),dp(7),dp(12),dp(7));c.setBackground(shape(Color.WHITE,17));c.setElevation(dp(1));TextView v=t(s,14,true,ink);c.addView(v,new LinearLayout.LayoutParams(0,-2,1));TextView arrow=t("‹",25,true,blue);arrow.setGravity(Gravity.CENTER);arrow.setBackground(shape(0xffedf5ff,30));c.addView(arrow,new LinearLayout.LayoutParams(dp(38),dp(42)));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(5),0,dp(5));body.addView(c,p);c.setOnClickListener(w->r.run());}
- void home(){page("داشبورد هوشمند");LinearLayout hero=new LinearLayout(this);hero.setOrientation(1);hero.setPadding(dp(19),dp(18),dp(19),dp(18));hero.setBackground(grad(navy,blue,23));hero.setElevation(dp(4));hero.addView(t("LIFTCARE  /  PRO",11,true,0xff9de4e4));hero.addView(t("مدیریت هوشمند آسانسورها",20,true,Color.WHITE));hero.addView(t("کنترل سرویس، نگهداری و ایمنی در یک نگاه",12,false,0xffd9e8f7));TextView live=t("●  سامانه آماده مدیریت",11,true,0xffb9f5df);live.setPadding(dp(10),dp(5),dp(10),dp(5));live.setBackground(shape(0x3344ddaa,20));hero.addView(live);body.addView(hero);gap();body.addView(t("نمای کلی مجموعه",15,true,navy));LinearLayout a=new LinearLayout(this);body.addView(a);tile(a,"آسانسورها",db.count("elevators"));tile(a,"مشتریان",db.count("customers"));LinearLayout c=new LinearLayout(this);body.addView(c);tile(c,"خرابی‌های ثبت‌شده",db.count("faults"));tile(c,"سرویس‌ها",db.count("services"));LinearLayout d=new LinearLayout(this);body.addView(d);tile(d,"قراردادها",db.count("contracts"));tile(d,"تکنسین‌ها",db.count("technicians"));gap();body.addView(t("وضعیت عملیاتی",15,true,navy));LinearLayout status=new LinearLayout(this);status.setOrientation(1);status.setPadding(dp(12),dp(8),dp(12),dp(8));status.setBackground(shape(Color.WHITE,16));status.addView(t("خرابی‌های نیازمند رسیدگی: "+db.openFaults(),14,true,red));status.addView(t("تعداد قطعات انبار: "+db.count("parts"),13,true,ink));status.addView(t("قراردادهای ثبت‌شده: "+db.count("contracts"),13,true,ink));body.addView(status);gap();body.addView(t("دسترسی سریع",15,true,navy));menu("＋ ثبت آسانسور جدید",()->elevForm(-1));menu("＋ ثبت سرویس یا بازدید",()->form(ss[6].table,ss[6].title,ss[6].cols,ss[6].labels,-1,()->records(ss[6])));menu("＋ ثبت خرابی و تعمیر",()->form(ss[5].table,ss[5].title,ss[5].cols,ss[5].labels,-1,()->records(ss[5])));gap();body.addView(t("بخش‌های مدیریتی",15,true,navy));menu("پرونده فنی آسانسورها",()->elevators());for(S x:ss)menu(x.title,()->records(x));menu("گزارش و پشتیبان‌گیری",()->reports());}
+
+ void dashboardTile(String icon,String title,String sub,Runnable action){
+  LinearLayout c=new LinearLayout(this);c.setOrientation(1);c.setGravity(Gravity.CENTER);c.setPadding(dp(9),dp(10),dp(9),dp(10));c.setBackground(shape(Color.WHITE,18));c.setElevation(dp(3));
+  TextView ic=t(icon,27,true,blue);ic.setGravity(Gravity.CENTER);ic.setPadding(0,0,0,dp(3));c.addView(ic);
+  TextView h=t(title,13,true,navy);h.setGravity(Gravity.CENTER);c.addView(h);
+  TextView d=t(sub,10,false,muted);d.setGravity(Gravity.CENTER);c.addView(d);
+  c.setOnClickListener(v->action.run());LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(112),1);p.setMargins(dp(4),dp(4),dp(4),dp(4));body.addView(c,p);
+ }
+ void dashboardRow(String i1,String h1,String s1,Runnable a1,String i2,String h2,String s2,Runnable a2){
+  LinearLayout r=new LinearLayout(this);r.setOrientation(0);r.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+  dashboardTileInto(r,i1,h1,s1,a1);dashboardTileInto(r,i2,h2,s2,a2);body.addView(r);
+ }
+ void dashboardTileInto(LinearLayout row,String icon,String title,String sub,Runnable action){
+  LinearLayout c=new LinearLayout(this);c.setOrientation(1);c.setGravity(Gravity.CENTER);c.setPadding(dp(8),dp(8),dp(8),dp(8));c.setBackground(shape(Color.WHITE,18));c.setElevation(dp(3));
+  TextView ic=t(icon,27,true,blue);ic.setGravity(Gravity.CENTER);c.addView(ic);
+  TextView h=t(title,13,true,navy);h.setGravity(Gravity.CENTER);c.addView(h);
+  TextView d=t(sub,10,false,muted);d.setGravity(Gravity.CENTER);c.addView(d);
+  c.setOnClickListener(v->action.run());LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(112),1);p.setMargins(dp(4),dp(4),dp(4),dp(4));row.addView(c,p);
+ }
+ String nextServiceLabel(){
+  Cursor c=db.getReadableDatabase().rawQuery("SELECT name,next_service FROM elevators WHERE next_service IS NOT NULL AND TRIM(next_service)<>'' ORDER BY id DESC LIMIT 1",null);
+  String out="برای ثبت برنامه سرویس، اینجا را لمس کنید";
+  if(c.moveToFirst())out="آسانسور "+val(c,"name")+"  •  "+val(c,"next_service");
+  c.close();return out;
+ }
+ void home(){
+  page("مدیریت هوشمند آسانسور");
+  LinearLayout scene=new LinearLayout(this);scene.setOrientation(1);scene.setPadding(dp(14),dp(14),dp(14),dp(14));scene.setBackground(grad(0xffe8f4ff,0xffc7e1fb,22));scene.setElevation(dp(3));
+  LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);top.setOrientation(0);top.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+  LinearLayout brand=new LinearLayout(this);brand.setOrientation(1);
+  brand.addView(t("LiftCare",25,true,navy));brand.addView(t("مدیریت هوشمند آسانسور",12,true,blue));
+  top.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
+  TextView bell=t("♢  اعلان‌ها",12,true,navy);bell.setGravity(Gravity.CENTER);bell.setPadding(dp(10),dp(7),dp(10),dp(7));bell.setBackground(shape(Color.WHITE,22));bell.setOnClickListener(v->records(ss[6]));top.addView(bell);
+  scene.addView(top);gap();
+  LinearLayout visual=new LinearLayout(this);visual.setOrientation(0);visual.setGravity(Gravity.CENTER_VERTICAL);visual.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+  LinearLayout info=new LinearLayout(this);info.setOrientation(1);info.setGravity(Gravity.CENTER_VERTICAL);
+  info.addView(t("وضعیت آسانسور",15,true,navy));
+  TextView ready=t("✓  سالم و آماده به کار",12,true,0xff087b3b);ready.setPadding(dp(8),dp(7),dp(8),dp(7));ready.setBackground(shape(0xffd9fbe7,22));LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-2,-2);rp.topMargin=dp(8);info.addView(ready,rp);
+  info.addView(t(db.count("elevators")+" آسانسور ثبت‌شده",12,true,blue));
+  info.addView(t(db.openFaults()+" خرابی نیازمند رسیدگی",11,true,red));
+  visual.addView(info,new LinearLayout.LayoutParams(0,dp(154),1));
+  LinearLayout lift=new LinearLayout(this);lift.setOrientation(0);lift.setGravity(Gravity.CENTER);lift.setPadding(dp(9),dp(8),dp(9),dp(8));lift.setBackground(grad(0xff526b82,0xffdbe7f1,14));lift.setElevation(dp(4));
+  LinearLayout leftDoor=new LinearLayout(this);leftDoor.setBackground(grad(0xffedf5fb,0xff71899f,8));LinearLayout rightDoor=new LinearLayout(this);rightDoor.setBackground(grad(0xff71899f,0xffedf5fb,8));
+  LinearLayout.LayoutParams doorP=new LinearLayout.LayoutParams(0,dp(136),1);doorP.setMargins(dp(2),0,dp(2),0);lift.addView(leftDoor,doorP);lift.addView(rightDoor,new LinearLayout.LayoutParams(0,dp(136),1));
+  visual.addView(lift,new LinearLayout.LayoutParams(0,dp(154),1));scene.addView(visual);body.addView(scene);
+  gap();
+  LinearLayout stats=new LinearLayout(this);stats.setOrientation(0);stats.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+  dashboardTileInto(stats,"▣","آسانسورها",String.valueOf(db.count("elevators"))+" دستگاه",()->elevators());
+  dashboardTileInto(stats,"⚠","گزارش خرابی",String.valueOf(db.openFaults())+" مورد باز",()->records(ss[5]));
+  dashboardTileInto(stats,"◷","سرویس‌ها",String.valueOf(db.count("services"))+" ثبت‌شده",()->records(ss[6]));
+  body.addView(stats);
+  gap();body.addView(t("خدمات و نگهداری",15,true,navy));
+  dashboardRow("⚙","سرویس و نگهداری","مدیریت سرویس‌ها",()->records(ss[6]),"⚠","گزارش خرابی","اعلام خرابی فوری",()->records(ss[5]));
+  dashboardRow("◴","سوابق تعمیرات","مشاهده سوابق",()->records(ss[5]),"▦","یادآوری‌ها","تنظیم یادآوری‌ها",()->records(ss[6]));
+  gap();
+  LinearLayout upcoming=new LinearLayout(this);upcoming.setOrientation(1);upcoming.setPadding(dp(16),dp(13),dp(16),dp(13));upcoming.setBackground(grad(0xff0874d8,0xff063d91,20));upcoming.setElevation(dp(3));
+  upcoming.addView(t("برنامه سرویس بعدی",15,true,Color.WHITE));
+  upcoming.addView(t(nextServiceLabel(),12,true,0xffe7f5ff));
+  TextView open=t("مشاهده و تنظیم برنامه  ›",12,true,0xffffe66d);upcoming.addView(open);upcoming.setOnClickListener(v->records(ss[6]));body.addView(upcoming);
+  gap();body.addView(t("مدیریت مجموعه",15,true,navy));
+  menu("پرونده فنی آسانسورها",()->elevators());menu("مشتریان و ساختمان‌ها",()->records(ss[0]));menu("قراردادهای نگهداری",()->records(ss[1]));menu("تکنسین‌ها و قطعات",()->records(ss[2]));menu("گزارش مالی و مدیریتی",()->reports());
+ }
  void card(String title,String detail,Runnable edit,Runnable del,LinearLayout target){LinearLayout c=new LinearLayout(this);c.setOrientation(1);c.setPadding(dp(14),dp(12),dp(14),dp(12));c.setBackground(shape(Color.WHITE,18));c.setElevation(dp(2));c.addView(t("●  "+title,15,true,navy));View divider=new View(this);divider.setBackgroundColor(0xffeaf0f7);LinearLayout.LayoutParams dl=new LinearLayout.LayoutParams(-1,dp(1));dl.setMargins(0,dp(5),0,dp(5));c.addView(divider,dl);TextView info=t(detail,12,false,ink);info.setPadding(dp(4),dp(5),dp(4),dp(8));c.addView(info);LinearLayout row=new LinearLayout(this);Button e=b("ویرایش",edit),x=b("حذف",del);row.addView(e,new LinearLayout.LayoutParams(0,-2,1));row.addView(x,new LinearLayout.LayoutParams(0,-2,1));c.addView(row);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(6),0,dp(6));target.addView(c,p);}
  String val(Cursor c,String col){int i=c.getColumnIndex(col);return i<0||c.isNull(i)?"":c.getString(i);}
  void elevators(){page("پرونده فنی آسانسورها");Cursor c=db.getReadableDatabase().rawQuery("SELECT * FROM elevators ORDER BY id DESC",null);while(c.moveToNext()){int id=c.getInt(0);String[] k={"name","loc","cap","floors","spec","motor","controller","speed","door","last_service","next_service"};String[] l={"کد","ساختمان","ظرفیت","طبقات","مشخصات","موتور","تابلو","سرعت","درب","آخرین سرویس","سرویس بعدی"};StringBuilder d=new StringBuilder();for(int i=0;i<k.length;i++)if(!val(c,k[i]).isEmpty())d.append(l[i]).append(": ").append(val(c,k[i])).append("\n");card(val(c,"name"),d.toString(),()->elevForm(id),()->remove("elevators",id,()->elevators()),body);}c.close();body.addView(b("＋ ثبت آسانسور",()->elevForm(-1)));}
