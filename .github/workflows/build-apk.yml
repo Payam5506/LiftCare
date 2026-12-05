@@ -1,13 +1,10 @@
 name: Build LiftCare APK
-
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,79 +14,28 @@ jobs:
     steps:
       - name: دریافت کد مخزن
         uses: actions/checkout@v4
-
       - name: نصب جاوا
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: نصب بسته‌های لازم اندروید
+      - name: نصب بسته‌های اندروید
         shell: bash
         run: |
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
-          if [ -z "$SDKMANAGER" ]; then
-            echo "ابزار sdkmanager پیدا نشد."
-            exit 1
-          fi
-          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          if [ -z "$SDKMANAGER" ]; then echo "sdkmanager پیدا نشد"; exit 1; fi
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-
-      - name: استخراج فایل پروژه
-        shell: bash
-        run: |
-          mkdir -p source
-          archive="$(find . -maxdepth 1 -type f -name '*.zip' | head -n 1)"
-          if [ -z "$archive" ]; then
-            echo "فایل ZIP پروژه در ریشه مخزن پیدا نشد."
-            exit 1
-          fi
-          unzip -q "$archive" -d source
-          java_file="$(find source -type f -name MainActivity.java | head -n 1)"
-          if [ -z "$java_file" ]; then
-            echo "فایل MainActivity.java پیدا نشد."
-            exit 1
-          fi
-          python3 - "$java_file" <<'PY'
-          import pathlib, sys
-          path = pathlib.Path(sys.argv[1])
-          code = path.read_text(encoding="utf-8")
-          count = code.count("v->r()")
-          if count != 2:
-              raise SystemExit(f"تعداد خطاهای مورد انتظار تغییر کرده است: {count}")
-          path.write_text(code.replace("v->r()", "v->r.run()"), encoding="utf-8")
-          print("اصلاح دو فراخوانی Runnable انجام شد.")
-          PY
-          echo "محتوای فایل فشرده:"
-          find source -maxdepth 4 -type f | head -n 100
-
-      - name: ساخت APK
-        shell: bash
-        run: |
-          gradle_file="$(find source -type f \( -name build.gradle -o -name build.gradle.kts \) | head -n 1)"
-          if [ -z "$gradle_file" ]; then
-            echo "فایل‌های ساخت Gradle در پروژه پیدا نشدند."
-            exit 1
-          fi
-          project_dir="$(dirname "$gradle_file")"
-          while [ "$project_dir" != "source" ] && [ ! -f "$project_dir/settings.gradle" ] && [ ! -f "$project_dir/settings.gradle.kts" ]; do
-            project_dir="$(dirname "$project_dir")"
-          done
-          if [ -f "$project_dir/gradlew" ]; then
-            chmod +x "$project_dir/gradlew"
-            cd "$project_dir"
-            ./gradlew assembleDebug
-          else
-            cd "$project_dir"
-            gradle assembleDebug
-          fi
-
-      - name: بارگذاری فایل نصب APK
+      - name: آماده‌سازی Gradle
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: 8.9
+      - name: ساخت نسخه جدید LiftCare
+        run: gradle --no-daemon clean assembleDebug
+      - name: بارگذاری APK
         uses: actions/upload-artifact@v4
         with:
-          name: LiftCare-debug-APK
-          path: source/**/build/outputs/apk/debug/*.apk
+          name: LiftCare-2.0-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
