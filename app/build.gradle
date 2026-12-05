@@ -13,3 +13,4 @@ android {
 }
 
 // Trigger a fresh APK build after fixing multidex validation.
+// Trigger rebuild for database startup fix.
