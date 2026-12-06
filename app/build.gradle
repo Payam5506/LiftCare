@@ -4,11 +4,11 @@ android {
     namespace 'com.liftcare.app'
     compileSdk 35
     defaultConfig {
-        applicationId 'com.payam.liftcare.manager2026.v38'
+        applicationId 'com.elora.app'
         minSdk 23
         targetSdk 35
-        versionCode 14
-        versionName '3.8'
+        versionCode 15
+        versionName '3.9'
     }
 
     signingConfigs {
