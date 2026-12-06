@@ -4,10 +4,10 @@ android {
     namespace 'com.liftcare.app'
     compileSdk 35
     defaultConfig {
-        applicationId 'com.liftcare.dashboard422'
+        applicationId 'com.liftcare.final422'
         minSdk 23
         targetSdk 35
-        versionCode 21
+        versionCode 22
         versionName '4.2.2'
     }
 
