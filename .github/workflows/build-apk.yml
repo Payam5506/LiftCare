@@ -1,4 +1,4 @@
-name: Build LiftCare APK
+name: Build ELORA APK
 on:
   push:
     branches: [ main ]
@@ -36,7 +36,7 @@ jobs:
         with:
           gradle-version: 8.9
 
-      - name: ساخت نسخه جدید LiftCare با امضای آزمایشی خودکار
+      - name: ساخت نسخه جدید ELORA با امضای آزمایشی خودکار
         run: gradle --no-daemon --rerun-tasks clean assembleDebug
 
       - name: بررسی کد اصلی و اجزای یادآوری داخل APK
@@ -48,17 +48,17 @@ jobs:
           unzip -t "$APK"
           mapfile -t DEX_FILES < <(unzip -Z1 "$APK" | grep -E '^classes([0-9]+)?[.]dex$')
           test "${#DEX_FILES[@]}" -gt 0 || { echo "فایل DEX پیدا نشد"; exit 1; }
-          : > /tmp/liftcare-all-dex.bin
-          for DEX in "${DEX_FILES[@]}"; do unzip -p "$APK" "$DEX" >> /tmp/liftcare-all-dex.bin; done
+          : > /tmp/elora-all-dex.bin
+          for DEX in "${DEX_FILES[@]}"; do unzip -p "$APK" "$DEX" >> /tmp/elora-all-dex.bin; done
           for CLASS in MainActivity AlarmScheduler ReminderReceiver BootReceiver; do
-            strings /tmp/liftcare-all-dex.bin | grep -q "$CLASS" || { echo "$CLASS داخل DEX پیدا نشد"; exit 1; }
+            strings /tmp/elora-all-dex.bin | grep -q "$CLASS" || { echo "$CLASS داخل DEX پیدا نشد"; exit 1; }
           done
           echo "کد اصلی، اعلان‌ها و بازیابی یادآوری پس از راه‌اندازی مجدد تأیید شد."
 
       - name: بارگذاری APK
         uses: actions/upload-artifact@v4
         with:
-          name: LiftCare-3.8-APK
+          name: ELORA-3.9-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
