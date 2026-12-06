@@ -15,8 +15,8 @@ public final class AlarmScheduler {
     private AlarmScheduler() {}
 
     public static void scheduleAll(Context context) {
-        // Keep this version in sync with MainActivity.DB (currently 6).
-        SQLiteOpenHelper helper = new SQLiteOpenHelper(context, DB_NAME, null, 6) {
+        // Keep this version in sync with MainActivity.DB (currently 7).
+        SQLiteOpenHelper helper = new SQLiteOpenHelper(context, DB_NAME, null, 7) {
             public void onCreate(SQLiteDatabase db) {}
             public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {}
         };
