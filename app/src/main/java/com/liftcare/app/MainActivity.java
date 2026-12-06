@@ -79,9 +79,40 @@ public class MainActivity extends Activity {
   if(c.moveToFirst())out="آسانسور "+val(c,"name")+"  •  "+val(c,"next_service");
   c.close();return out;
  }
+
+ class ElevatorDoorView extends View {
+  android.graphics.Paint p=new android.graphics.Paint(3);
+  ElevatorDoorView(){super(MainActivity.this);setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
+  protected void onDraw(android.graphics.Canvas c){
+   super.onDraw(c);float w=getWidth(),h=getHeight();
+   p.setShader(new android.graphics.LinearGradient(0,0,w,h,new int[]{0xff102b50,0xff42617f,0xff10243d},null,android.graphics.Shader.TileMode.CLAMP));
+   c.drawRoundRect(0,0,w,h,dp(18),dp(18),p);p.setShader(null);
+   p.setColor(0xff081a31);c.drawRoundRect(w*.17f,h*.08f,w*.83f,h*.94f,dp(8),dp(8),p);
+   p.setShader(new android.graphics.LinearGradient(w*.18f,0,w*.5f,0,new int[]{0xffdce7f0,0xff758ba2,0xffd9e3ed},null,android.graphics.Shader.TileMode.CLAMP));
+   c.drawRoundRect(w*.20f,h*.11f,w*.495f,h*.91f,dp(3),dp(3),p);
+   p.setShader(new android.graphics.LinearGradient(w*.5f,0,w*.82f,0,new int[]{0xffaebfd0,0xffe6edf4,0xff71869c},null,android.graphics.Shader.TileMode.CLAMP));
+   c.drawRoundRect(w*.505f,h*.11f,w*.80f,h*.91f,dp(3),dp(3),p);p.setShader(null);
+   p.setColor(0xff526b83);p.setStrokeWidth(dp(2));c.drawLine(w*.5f,h*.12f,w*.5f,h*.9f,p);
+   p.setColor(0xffe9f4ff);p.setTextSize(dp(10));p.setTypeface(Typeface.DEFAULT_BOLD);c.drawText("LIFTCARE",w*.29f,h*.055f,p);
+   p.setColor(0xffc7d7e8);p.setStrokeWidth(dp(1));c.drawLine(w*.23f,h*.84f,w*.77f,h*.84f,p);
+   p.setColor(0xfff4c66a);c.drawCircle(w*.87f,h*.42f,dp(3),p);
+  }
+ }
+ void elevatorShowcase(){
+  LinearLayout panel=new LinearLayout(this);panel.setOrientation(1);panel.setPadding(dp(10),dp(10),dp(10),dp(10));panel.setBackground(grad(0xff071c3d,0xff164c80,18));panel.setElevation(dp(4));
+  TextView title=t("نمای سه‌بعدی آسانسور",14,true,Color.WHITE);panel.addView(title);
+  LinearLayout content=new LinearLayout(this);content.setGravity(Gravity.CENTER_VERTICAL);content.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+  ElevatorDoorView door=new ElevatorDoorView();LinearLayout.LayoutParams doorP=new LinearLayout.LayoutParams(0,dp(174),1.05f);doorP.setMargins(dp(3),dp(6),dp(6),dp(3));content.addView(door,doorP);
+  LinearLayout actions=new LinearLayout(this);actions.setOrientation(1);actions.setGravity(Gravity.CENTER);
+  String[] labels={"پرونده آسانسورها","ثبت سرویس","ثبت خرابی","قراردادها"};
+  Runnable[] jobs={()->elevators(),()->form("services","سرویس",ss[6].cols,ss[6].labels,-1,()->home()),()->form("faults","خرابی",ss[5].cols,ss[5].labels,-1,()->home()),()->records(ss[1])};
+  for(int i=0;i<labels.length;i++){final int k=i;TextView item=t("◆  "+labels[i],11,true,0xff10365d);item.setGravity(Gravity.CENTER);item.setBackground(shape(0xfff1f7ff,11));LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(-1,dp(36));ip.setMargins(dp(2),dp(3),dp(2),dp(3));actions.addView(item,ip);item.setOnClickListener(v->jobs[k].run());}
+  content.addView(actions,new LinearLayout.LayoutParams(0,dp(174),1));panel.addView(content);LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-1,-2);pp.setMargins(0,dp(8),0,dp(8));body.addView(panel,pp);
+ }
  void home(){
  page("داشبورد");
  int lifts=db.count("elevators"),faults=db.openFaults(),services=db.count("services");
+ elevatorShowcase();
  int active=Math.max(0,lifts-faults),percent=lifts==0?0:Math.max(0,Math.min(100,(int)Math.round(100.0*active/lifts)));
  LinearLayout summary=new LinearLayout(this);summary.setOrientation(1);summary.setPadding(dp(16),dp(15),dp(16),dp(15));summary.setBackground(grad(0xff061d50,0xff087bd3,22));summary.setElevation(dp(4));
  LinearLayout heroTop=new LinearLayout(this);heroTop.setGravity(Gravity.CENTER_VERTICAL);heroTop.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
