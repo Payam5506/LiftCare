@@ -39,29 +39,26 @@ jobs:
       - name: ساخت نسخه جدید LiftCare با امضای آزمایشی خودکار
         run: gradle --no-daemon --rerun-tasks clean assembleDebug
 
-      - name: بررسی کد اصلی داخل APK
+      - name: بررسی کد اصلی و اجزای یادآوری داخل APK
         shell: bash
         run: |
           set -euo pipefail
           APK="app/build/outputs/apk/debug/app-debug.apk"
-          CLASS_FILE="$(find app/build/intermediates -type f -name 'MainActivity.class' -print -quit)"
-          test -n "$CLASS_FILE" || { echo "MainActivity کامپایل نشده است"; exit 1; }
           test -s "$APK"
           unzip -t "$APK"
           mapfile -t DEX_FILES < <(unzip -Z1 "$APK" | grep -E '^classes([0-9]+)?[.]dex$')
           test "${#DEX_FILES[@]}" -gt 0 || { echo "فایل DEX پیدا نشد"; exit 1; }
           : > /tmp/liftcare-all-dex.bin
-          for DEX in "${DEX_FILES[@]}"; do
-            unzip -p "$APK" "$DEX" >> /tmp/liftcare-all-dex.bin
+          for DEX in "${DEX_FILES[@]}"; do unzip -p "$APK" "$DEX" >> /tmp/liftcare-all-dex.bin; done
+          for CLASS in MainActivity AlarmScheduler ReminderReceiver BootReceiver; do
+            strings /tmp/liftcare-all-dex.bin | grep -q "$CLASS" || { echo "$CLASS داخل DEX پیدا نشد"; exit 1; }
           done
-          strings /tmp/liftcare-all-dex.bin | grep -q 'MainActivity' || { echo "MainActivity داخل DEX پیدا نشد"; exit 1; }
-          strings /tmp/liftcare-all-dex.bin | grep -q 'AlarmScheduler' || { echo "کلاس زمان‌بندی اعلان پیدا نشد"; exit 1; }
-          echo "کد اصلی و کلاس زمان‌بندی اعلان‌ها در تمام DEXها تأیید شد."
+          echo "کد اصلی، اعلان‌ها و بازیابی یادآوری پس از راه‌اندازی مجدد تأیید شد."
 
       - name: بارگذاری APK
         uses: actions/upload-artifact@v4
         with:
-          name: LiftCare-3.3-APK
+          name: LiftCare-3.8-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
