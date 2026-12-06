@@ -65,7 +65,7 @@ public final class AlarmScheduler {
         at.set(Calendar.MILLISECOND, 0);
         if (at.getTimeInMillis() <= System.currentTimeMillis()) return;
         Intent i = new Intent(c, ReminderReceiver.class);
-        i.setAction("com.payam.liftcare.REMINDER." + table + "." + row + "." + (before ? "before" : "due"));
+        i.setAction("com.elora.app.REMINDER." + table + "." + row + "." + (before ? "before" : "due"));
         i.putExtra("title", heading);
         i.putExtra("text", text);
         PendingIntent pi = PendingIntent.getBroadcast(c, requestCode(table, row, before), i,
@@ -78,7 +78,7 @@ public final class AlarmScheduler {
 
     private static void cancel(Context c, String table, int row, boolean before) {
         Intent i = new Intent(c, ReminderReceiver.class);
-        i.setAction("com.payam.liftcare.REMINDER." + table + "." + row + "." + (before ? "before" : "due"));
+        i.setAction("com.elora.app.REMINDER." + table + "." + row + "." + (before ? "before" : "due"));
         PendingIntent pi = PendingIntent.getBroadcast(c, requestCode(table, row, before), i,
                 PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
         if (pi != null) {
