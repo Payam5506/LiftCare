@@ -38,7 +38,19 @@ public class MainActivity extends Activity {
  };home();}
  TextView t(String s,int z,boolean bold,int color){TextView v=new TextView(this);v.setText(s);v.setTextSize(z);v.setTextColor(color);if(bold)v.setTypeface(Typeface.DEFAULT,Typeface.BOLD);v.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);v.setPadding(dp(12),dp(9),dp(12),dp(9));return v;}
  Button b(String s,Runnable r){Button x=new Button(this);x.setText(s);x.setAllCaps(false);x.setTextColor(Color.WHITE);x.setTextSize(14);x.setTypeface(Typeface.DEFAULT,Typeface.BOLD);x.setBackground(grad(blue,teal,15));x.setMinHeight(dp(50));x.setElevation(dp(3));x.setOnClickListener(v->r.run());return x;}
- void page(String title){LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);root.setBackgroundColor(bg);LinearLayout h=new LinearLayout(this);h.setOrientation(1);h.setPadding(dp(20),dp(17),dp(20),dp(17));h.setBackground(grad(navy,blue,0));LinearLayout brand=new LinearLayout(this);brand.setGravity(Gravity.CENTER_VERTICAL);TextView mark=t("L",24,true,Color.WHITE);mark.setGravity(Gravity.CENTER);mark.setBackground(shape(0x334fffff,14));brand.addView(mark,new LinearLayout.LayoutParams(dp(42),dp(42)));LinearLayout names=new LinearLayout(this);names.setOrientation(1);names.addView(t("ELORA",19,true,Color.WHITE));names.addView(t("SMART ELEVATOR MANAGEMENT",9,true,0xffb9d8f4));LinearLayout.LayoutParams np=new LinearLayout.LayoutParams(-2,-2);np.setMargins(dp(10),0,0,0);brand.addView(names,np);h.addView(brand);TextView heading=t(title,20,true,Color.WHITE);heading.setPadding(0,dp(12),0,0);h.addView(heading);root.addView(h);ScrollView sc=new ScrollView(this);sc.setFillViewport(true);body=new LinearLayout(this);body.setOrientation(1);body.setPadding(dp(14),dp(14),dp(14),dp(28));sc.addView(body);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));LinearLayout nav=new LinearLayout(this);nav.setPadding(dp(5),dp(7),dp(5),dp(7));nav.setElevation(dp(12));nav.setBackgroundColor(Color.WHITE);nav.addView(nav("⌂\\nخانه",()->home()),new LinearLayout.LayoutParams(0,dp(58),1));nav.addView(nav("▦\\nآسانسورها",()->elevators()),new LinearLayout.LayoutParams(0,dp(58),1));nav.addView(nav("◷\\nسرویس‌ها",()->records(ss[6])),new LinearLayout.LayoutParams(0,dp(58),1));nav.addView(nav("▤\\nگزارش",()->reports()),new LinearLayout.LayoutParams(0,dp(58),1));root.addView(nav);setContentView(root);}
+ void page(String title){
+  LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);root.setBackgroundColor(bg);
+  LinearLayout head=new LinearLayout(this);head.setOrientation(1);head.setPadding(dp(12),dp(10),dp(12),dp(13));head.setBackground(grad(0xff061d50,0xff0879d8,0));
+  LinearLayout brand=new LinearLayout(this);brand.setGravity(Gravity.CENTER_VERTICAL);brand.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+  TextView settings=t("⚙",22,true,Color.WHITE);settings.setGravity(Gravity.CENTER);brand.addView(settings,new LinearLayout.LayoutParams(dp(38),dp(44)));
+  TextView bell=t("♟",20,true,Color.WHITE);bell.setGravity(Gravity.CENTER);brand.addView(bell,new LinearLayout.LayoutParams(dp(38),dp(44)));
+  LinearLayout names=new LinearLayout(this);names.setOrientation(1);names.setGravity(Gravity.CENTER);TextView logo=t("▥  ELORA",27,true,Color.WHITE);logo.setGravity(Gravity.CENTER);names.addView(logo);TextView sub=t("مدیریت هوشمند آسانسور",12,true,0xffd9efff);sub.setGravity(Gravity.CENTER);names.addView(sub);brand.addView(names,new LinearLayout.LayoutParams(0,-2,1));
+  TextView user=t("●",22,true,Color.WHITE);user.setGravity(Gravity.CENTER);brand.addView(user,new LinearLayout.LayoutParams(dp(38),dp(44)));head.addView(brand);
+  TextView heading=t(title.equals("مدیریت هوشمند آسانسور")?"داشبورد مدیریت آسانسور":title,15,true,Color.WHITE);heading.setGravity(Gravity.CENTER);heading.setPadding(0,dp(6),0,0);head.addView(heading);root.addView(head);
+  ScrollView sc=new ScrollView(this);sc.setFillViewport(true);body=new LinearLayout(this);body.setOrientation(1);body.setPadding(dp(12),dp(12),dp(12),dp(18));sc.addView(body);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
+  LinearLayout nav=new LinearLayout(this);nav.setPadding(dp(5),dp(5),dp(5),dp(5));nav.setElevation(dp(10));nav.setBackgroundColor(Color.WHITE);
+  nav.addView(nav("⌂\nخانه",()->home()),new LinearLayout.LayoutParams(0,dp(56),1));nav.addView(nav("▥\nگزارش‌ها",()->reports()),new LinearLayout.LayoutParams(0,dp(56),1));nav.addView(nav("▣\nآسانسورها",()->elevators()),new LinearLayout.LayoutParams(0,dp(56),1));nav.addView(nav("☏\nپشتیبانی",()->new AlertDialog.Builder(this).setTitle("پشتیبانی الورا").setMessage("برای پشتیبانی با مدیر برنامه تماس بگیرید.").setPositiveButton("باشه",null).show()),new LinearLayout.LayoutParams(0,dp(56),1));root.addView(nav);setContentView(root);
+ }
  View nav(String s,Runnable r){TextView v=t(s,11,true,navy);v.setGravity(Gravity.CENTER);v.setLineSpacing(0,0.9f);v.setOnClickListener(w->r.run());return v;}
  void gap(){View v=new View(this);body.addView(v,new LinearLayout.LayoutParams(1,dp(8)));}
  void tile(LinearLayout row,String name,int n){LinearLayout c=new LinearLayout(this);c.setOrientation(1);c.setPadding(dp(14),dp(12),dp(14),dp(12));c.setBackground(shape(Color.WHITE,18));c.setElevation(dp(2));c.addView(t(name,12,true,muted));c.addView(t(String.valueOf(n),28,true,navy));View line=new View(this);line.setBackground(grad(teal,blue,5));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(46),dp(4));lp.topMargin=dp(5);c.addView(line,lp);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(4),dp(5),dp(4),dp(5));row.addView(c,p);}
@@ -70,46 +82,22 @@ public class MainActivity extends Activity {
  }
  void home(){
   page("مدیریت هوشمند آسانسور");
-  SQLiteDatabase read=db.getReadableDatabase();
-  Cursor e=read.rawQuery("SELECT name,cap,floors,last_service,next_service FROM elevators ORDER BY id DESC LIMIT 1",null);
-  String cap="—",floors="—",last="ثبت نشده",next="هنوز برنامه‌ای ثبت نشده";
-  if(e.moveToFirst()){cap=val(e,"cap").isEmpty()?"—":val(e,"cap");floors=val(e,"floors").isEmpty()?"—":val(e,"floors");last=val(e,"last_service").isEmpty()?"ثبت نشده":val(e,"last_service");next=val(e,"next_service").isEmpty()?"هنوز برنامه‌ای ثبت نشده":val(e,"next_service");}
-  e.close();
-  int lifts=db.count("elevators"), faults=db.openFaults();
-  LinearLayout status=new LinearLayout(this);status.setOrientation(1);status.setPadding(dp(16),dp(15),dp(16),dp(15));status.setBackground(grad(0xffeaf4ff,0xffd5e9ff,22));status.setElevation(dp(3));
+  Cursor e=db.getReadableDatabase().rawQuery("SELECT name,cap,floors,last_service,next_service FROM elevators ORDER BY id DESC LIMIT 1",null);
+  String cap="—",floors="—",last="ثبت نشده",next="برای ثبت برنامه سرویس لمس کنید",liftName="آسانسور ثبت نشده";
+  if(e.moveToFirst()){liftName=val(e,"name");cap=val(e,"cap").isEmpty()?"—":val(e,"cap");floors=val(e,"floors").isEmpty()?"—":val(e,"floors");last=val(e,"last_service").isEmpty()?"ثبت نشده":val(e,"last_service");next=val(e,"next_service").isEmpty()?next:val(e,"next_service");}e.close();
+  int lifts=db.count("elevators"),faults=db.openFaults();
+  LinearLayout hero=new LinearLayout(this);hero.setOrientation(1);hero.setPadding(dp(12),dp(12),dp(12),dp(12));hero.setBackground(grad(0xffeaf5ff,0xffcfe6ff,22));hero.setElevation(dp(3));
   LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);top.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-  TextView logo=t("ELORA",24,true,navy);logo.setGravity(Gravity.CENTER);logo.setBackground(shape(Color.WHITE,14));top.addView(logo,new LinearLayout.LayoutParams(dp(112),dp(48)));
-  LinearLayout actions=new LinearLayout(this);actions.setGravity(Gravity.CENTER_VERTICAL);
-  TextView settings=t("⚙",22,true,blue);settings.setGravity(Gravity.CENTER);actions.addView(settings,new LinearLayout.LayoutParams(dp(42),dp(42)));
-  TextView bell=t("♢",22,true,blue);bell.setGravity(Gravity.CENTER);actions.addView(bell,new LinearLayout.LayoutParams(dp(42),dp(42)));
-  TextView profile=t("●",20,true,blue);profile.setGravity(Gravity.CENTER);actions.addView(profile,new LinearLayout.LayoutParams(dp(42),dp(42)));
-  top.addView(actions,new LinearLayout.LayoutParams(0,-2,1));status.addView(top);
-  TextView sub=t("مدیریت هوشمند آسانسور",13,true,blue);sub.setPadding(0,dp(5),0,dp(10));status.addView(sub);
-  LinearLayout state=new LinearLayout(this);state.setGravity(Gravity.CENTER_VERTICAL);state.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-  TextView check=t(faults==0?"✓":"!",28,true,faults==0?0xff079447:red);check.setGravity(Gravity.CENTER);check.setBackground(shape(Color.WHITE,40));state.addView(check,new LinearLayout.LayoutParams(dp(52),dp(52)));
-  LinearLayout stateText=new LinearLayout(this);stateText.setOrientation(1);stateText.addView(t("وضعیت آسانسورها",15,true,navy));stateText.addView(t(faults==0?"سالم و آماده به کار":faults+" خرابی نیازمند رسیدگی",14,true,faults==0?0xff078b45:red));
-  LinearLayout.LayoutParams stp=new LinearLayout.LayoutParams(0,-2,1);stp.setMargins(dp(10),0,0,0);state.addView(stateText,stp);status.addView(state);
-  gap();
-  LinearLayout stats=new LinearLayout(this);stats.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-  dashboardTileInto(stats,"▤","طبقات",floors,()->elevators());
-  dashboardTileInto(stats,"♟","ظرفیت",cap+" نفر",()->elevators());
-  dashboardTileInto(stats,"▣","آسانسورها",lifts+" دستگاه",()->elevators());
-  body.addView(stats);
-  TextView lastLine=t("آخرین سرویس: "+last,11,true,muted);lastLine.setBackground(shape(Color.WHITE,14));body.addView(lastLine);
-  gap();
-  TextView section=t("خدمات و نگهداری",16,true,navy);body.addView(section);
+  LinearLayout art=new LinearLayout(this);art.setGravity(Gravity.CENTER);art.setBackground(grad(0xff173e78,0xff80c4f4,18));TextView lift=t("▥",58,true,Color.WHITE);lift.setGravity(Gravity.CENTER);art.addView(lift,new LinearLayout.LayoutParams(-1,dp(120)));top.addView(art,new LinearLayout.LayoutParams(0,dp(120),1));
+  LinearLayout st=new LinearLayout(this);st.setOrientation(1);st.setGravity(Gravity.CENTER);TextView check=t(faults==0?"✓":"!",39,true,faults==0?0xff08a34a:red);check.setGravity(Gravity.CENTER);check.setBackground(shape(Color.WHITE,50));st.addView(check,new LinearLayout.LayoutParams(dp(62),dp(62)));st.addView(t("وضعیت آسانسور",14,true,navy));TextView state=t(faults==0?"سالم و آماده به کار":faults+" خرابی باز",13,true,faults==0?0xff078b45:red);state.setGravity(Gravity.CENTER);st.addView(state);TextView nm=t(liftName,11,true,navy);nm.setGravity(Gravity.CENTER);st.addView(nm);top.addView(st,new LinearLayout.LayoutParams(0,dp(120),1));hero.addView(top);
+  LinearLayout stats=new LinearLayout(this);stats.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);dashboardTileInto(stats,"▤","طبقات",floors,()->elevators());dashboardTileInto(stats,"♟","ظرفیت",cap+" نفر",()->elevators());dashboardTileInto(stats,"▣","تعداد آسانسور",String.valueOf(lifts),()->elevators());hero.addView(stats);
+  TextView lastLine=t("▦  آخرین سرویس: "+last,11,true,0xff087b48);lastLine.setBackground(shape(0xffc8f4dc,16));hero.addView(lastLine);body.addView(hero);
+  gap();body.addView(t("خدمات و نگهداری",16,true,navy));
   dashboardRow("⚙","سرویس و نگهداری","مدیریت سرویس‌ها",()->records(ss[6]),"⚠","گزارش خرابی","اعلام خرابی فوری",()->records(ss[5]));
   dashboardRow("◴","سوابق تعمیرات","مشاهده سوابق",()->records(ss[5]),"▦","یادآوری‌ها","تنظیم یادآوری‌ها",()->records(ss[6]));
-  gap();
-  LinearLayout upcoming=new LinearLayout(this);upcoming.setOrientation(1);upcoming.setPadding(dp(16),dp(15),dp(16),dp(15));upcoming.setBackground(grad(0xff0874d8,0xff063d91,20));upcoming.setElevation(dp(3));
-  upcoming.addView(t("برنامه سرویس بعدی",16,true,Color.WHITE));
-  upcoming.addView(t(next,13,true,0xffffe66d));
-  upcoming.addView(t("آخرین سرویس ثبت‌شده: "+last,11,false,0xffe7f5ff));
-  TextView open=t("مشاهده و تنظیم برنامه  ›",12,true,Color.WHITE);upcoming.addView(open);upcoming.setOnClickListener(v->records(ss[6]));body.addView(upcoming);
-  gap();
-  dashboardRow("▤","فاکتورها","ثبت و ارسال PDF",()->invoices(),"▥","گزارش‌ها","گزارش مالی و مدیریتی",()->reports());
-  body.addView(t("مدیریت مجموعه",15,true,navy));
-  menu("پرونده فنی آسانسورها",()->elevators());menu("مشتریان و ساختمان‌ها",()->records(ss[0]));menu("قراردادهای نگهداری",()->records(ss[1]));menu("تکنسین‌ها و قطعات",()->records(ss[2]));menu("فاکتورها و ارسال",()->invoices());menu("گزارش مالی و مدیریتی",()->reports());
+  gap();LinearLayout schedule=new LinearLayout(this);schedule.setGravity(Gravity.CENTER_VERTICAL);schedule.setPadding(dp(12),dp(11),dp(12),dp(11));schedule.setBackground(grad(0xff087ce0,0xff073c91,20));schedule.setElevation(dp(4));TextView calendar=t("▦\n◷",36,true,Color.WHITE);calendar.setGravity(Gravity.CENTER);schedule.addView(calendar,new LinearLayout.LayoutParams(dp(68),dp(78)));LinearLayout txt=new LinearLayout(this);txt.setOrientation(1);txt.addView(t("برنامه سرویس بعدی",15,true,Color.WHITE));txt.addView(t(next,13,true,0xffffe66d));txt.addView(t("آخرین سرویس: "+last,10,false,0xffe4f2ff));schedule.addView(txt,new LinearLayout.LayoutParams(0,-2,1));TextView arrow=t("›",28,true,Color.WHITE);arrow.setGravity(Gravity.CENTER);schedule.addView(arrow,new LinearLayout.LayoutParams(dp(30),dp(45)));schedule.setOnClickListener(v->records(ss[6]));body.addView(schedule);
+  gap();dashboardRow("▤","فاکتورها","ثبت و ارسال PDF",()->invoices(),"▥","گزارش‌ها","گزارش مالی و مدیریتی",()->reports());
+  body.addView(t("مدیریت مجموعه",15,true,navy));menu("پرونده فنی آسانسورها",()->elevators());menu("مشتریان و ساختمان‌ها",()->records(ss[0]));menu("قراردادهای نگهداری",()->records(ss[1]));menu("تکنسین‌ها و قطعات",()->records(ss[2]));
  }
  void card(String title,String detail,Runnable edit,Runnable del,LinearLayout target){LinearLayout c=new LinearLayout(this);c.setOrientation(1);c.setPadding(dp(14),dp(12),dp(14),dp(12));c.setBackground(shape(Color.WHITE,18));c.setElevation(dp(2));c.addView(t("●  "+title,15,true,navy));View divider=new View(this);divider.setBackgroundColor(0xffeaf0f7);LinearLayout.LayoutParams dl=new LinearLayout.LayoutParams(-1,dp(1));dl.setMargins(0,dp(5),0,dp(5));c.addView(divider,dl);TextView info=t(detail,12,false,ink);info.setPadding(dp(4),dp(5),dp(4),dp(8));c.addView(info);LinearLayout row=new LinearLayout(this);Button e=b("ویرایش",edit),x=b("حذف",del);row.addView(e,new LinearLayout.LayoutParams(0,-2,1));row.addView(x,new LinearLayout.LayoutParams(0,-2,1));c.addView(row);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(6),0,dp(6));target.addView(c,p);}
  String val(Cursor c,String col){int i=c.getColumnIndex(col);return i<0||c.isNull(i)?"":c.getString(i);}
