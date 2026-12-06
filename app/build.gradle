@@ -7,8 +7,8 @@ android {
         applicationId 'com.payam.liftcare.manager2026.v35'
         minSdk 23
         targetSdk 35
-        versionCode 13
-        versionName '3.7'
+        versionCode 14
+        versionName '3.8'
     }
 
     signingConfigs {
