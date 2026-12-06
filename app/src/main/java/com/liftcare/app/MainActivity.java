@@ -15,6 +15,7 @@ import android.graphics.pdf.PdfDocument;
 import android.text.Layout;
 import android.text.TextPaint;
 import android.text.TextDirectionHeuristics;
+import android.text.StaticLayout;
 import java.io.*;
 import java.util.*;
 
@@ -96,6 +97,7 @@ public class MainActivity extends Activity {
   gap();body.addView(t("خدمات و نگهداری",15,true,navy));
   dashboardRow("⚙","سرویس و نگهداری","مدیریت سرویس‌ها",()->records(ss[6]),"⚠","گزارش خرابی","اعلام خرابی فوری",()->records(ss[5]));
   dashboardRow("◴","سوابق تعمیرات","مشاهده سوابق",()->records(ss[5]),"▦","یادآوری‌ها","تنظیم یادآوری‌ها",()->records(ss[6]));
+  dashboardRow("▤","فاکتورها","ثبت و ارسال PDF",()->invoices(),"▥","گزارش‌ها","گزارش مالی و مدیریتی",()->reports());
   gap();
   LinearLayout upcoming=new LinearLayout(this);upcoming.setOrientation(1);upcoming.setPadding(dp(16),dp(13),dp(16),dp(13));upcoming.setBackground(grad(0xff0874d8,0xff063d91,20));upcoming.setElevation(dp(3));
   upcoming.addView(t("برنامه سرویس بعدی",15,true,Color.WHITE));
