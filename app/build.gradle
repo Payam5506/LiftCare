@@ -4,10 +4,10 @@ android {
     namespace 'com.liftcare.app'
     compileSdk 35
     defaultConfig {
-        applicationId 'com.elora.v42'
+        applicationId 'com.liftcare.dashboard422'
         minSdk 23
         targetSdk 35
-        versionCode 20
+        versionCode 21
         versionName '4.2.2'
     }
 
