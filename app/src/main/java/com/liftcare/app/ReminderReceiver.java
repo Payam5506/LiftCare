@@ -9,7 +9,7 @@ import android.content.Intent;
 import android.os.Build;
 
 public class ReminderReceiver extends BroadcastReceiver {
-    static final String CHANNEL = "liftcare_reminders";
+    static final String CHANNEL = "elora_reminders";
 
     @Override public void onReceive(Context context, Intent intent) {
         createChannel(context);
@@ -19,7 +19,7 @@ public class ReminderReceiver extends BroadcastReceiver {
                 ? new Notification.Builder(context, CHANNEL)
                 : new Notification.Builder(context);
         builder.setSmallIcon(android.R.drawable.ic_popup_reminder)
-                .setContentTitle(title == null ? "یادآوری LiftCare" : title)
+                .setContentTitle(title == null ? "یادآوری ELORA" : title)
                 .setContentText(text == null ? "موعد ثبت‌شده فرا رسیده است." : text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))
                 .setAutoCancel(true);
